@@ -9,4 +9,4 @@ mypy==2.4.1
 # Test-only libraries (the integration's runtime requirements are in
 # manifest.json) go below. pillow-heif is the manifest requirement, installed
 # here so the HEIC conversion tests run.
-pillow-heif==1.8.1
+pillow-heif==1.9.0
