@@ -400,6 +400,24 @@ async def test_download_retry_and_failure(
     assert coord(entry).data.last_error is None
 
 
+async def test_download_cut_off_is_retried(
+    hass: HomeAssistant, apple: FakeApple, media_dir: Path
+) -> None:
+    """A connection that drops partway through a photo is retried like any
+    other connection problem, and the sync finishes instead of stopping."""
+    apple.cut_download_times = {"G1": 1, "G2": 3}
+    entry = await setup_entry(hass, make_entry())
+    folder = album_dir(media_dir)
+    names = files(folder)
+    assert "IMG_0001.jpg" in names  # cut once, then downloaded
+    assert "IMG_0002.jpg" not in names  # cut every time: failed, others kept
+    assert not list(folder.glob(".*partial"))
+    snap = coord(entry).data
+    assert snap.status != "syncing"
+    assert snap.last_error == "download_failed"
+    assert snap.last_error_placeholders == {"count": "1"}
+
+
 async def test_wrong_size_is_failed(
     hass: HomeAssistant, apple: FakeApple, media_dir: Path
 ) -> None:
@@ -463,6 +481,12 @@ async def test_album_gone_issue(
     assert coord(entry).data.last_error == "album_not_found"
     assert ir.async_get(hass).async_get_issue(DOMAIN, f"album_gone_{entry.entry_id}")
     assert "IMG_0001.jpg" in files(album_dir(media_dir))
+    # Deleting the album takes its repair with it.
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    assert not ir.async_get(hass).async_get_issue(
+        DOMAIN, f"album_gone_{entry.entry_id}"
+    )
 
 
 async def test_untrusted_host_issue_and_fix(

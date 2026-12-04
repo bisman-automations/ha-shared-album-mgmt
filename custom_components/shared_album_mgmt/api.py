@@ -771,7 +771,12 @@ class SharedAlbumClient:
                     raise CannotConnectError(f"HTTP {resp.status}")
                 if resp.status != 200:
                     raise DownloadError(f"HTTP {resp.status}")
-                yield resp
+                try:
+                    yield resp
+                except (TimeoutError, aiohttp.ClientError) as err:
+                    # The connection dropped or stalled while the caller read
+                    # the body: a connection problem, retried like the rest.
+                    raise CannotConnectError(type(err).__name__) from err
             finally:
                 resp.release()
             return

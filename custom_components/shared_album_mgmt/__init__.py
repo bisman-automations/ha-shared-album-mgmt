@@ -35,7 +35,10 @@ from .const import (
     CONF_ALBUM_ID,
     CONF_KIND,
     DOMAIN,
+    ISSUE_ALBUM_GONE,
+    ISSUE_LOW_DISK,
     ISSUE_PUBLIC_FOLDER,
+    ISSUE_UNTRUSTED_HOST,
     SERVICE_PURGE_QUARANTINE,
     SERVICE_REBUILD_INDEX,
     SERVICE_SYNC_NOW,
@@ -165,7 +168,14 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Forget the album's records. Its folder and photos are left on disk."""
     from .store import AlbumStore  # noqa: PLC0415
 
-    ir.async_delete_issue(hass, DOMAIN, f"{ISSUE_PUBLIC_FOLDER}_{entry.entry_id}")
+    # The album's own repairs go with it.
+    for kind in (
+        ISSUE_PUBLIC_FOLDER,
+        ISSUE_UNTRUSTED_HOST,
+        ISSUE_LOW_DISK,
+        ISSUE_ALBUM_GONE,
+    ):
+        ir.async_delete_issue(hass, DOMAIN, f"{kind}_{entry.entry_id}")
     await AlbumStore(hass, entry.entry_id).async_remove()
 
 

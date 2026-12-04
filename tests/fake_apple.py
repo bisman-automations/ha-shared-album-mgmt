@@ -19,6 +19,7 @@ from typing import Any
 from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
+import aiohttp
 from aiohttp import StreamReader
 from multidict import CIMultiDict
 from PIL import Image
@@ -89,9 +90,11 @@ class FakeResponse:
         status: int = 200,
         body: bytes = b"",
         headers: dict[str, str] | None = None,
+        cut: bool = False,
     ) -> None:
         self.status = status
         self._body = body
+        self._cut = cut  # the connection drops halfway through the body
         self.headers = CIMultiDict(headers or {})
         self.released = False
 
@@ -101,6 +104,10 @@ class FakeResponse:
     @property
     def content(self) -> StreamReader:
         stream = StreamReader(mock.Mock(_reading_paused=False), limit=2**16)
+        if self._cut:
+            stream.feed_data(self._body[: len(self._body) // 2])
+            stream.set_exception(aiohttp.ClientPayloadError("connection cut"))
+            return stream
         stream.feed_data(self._body)
         stream.feed_eof()
         return stream
@@ -142,6 +149,7 @@ class FakeApple:
         self.page_size = 2
         self.calls: list[tuple[str, str]] = []
         self.fail_download_times: dict[str, int] = {}  # guid -> failures left
+        self.cut_download_times: dict[str, int] = {}  # guid -> cut-off bodies left
         self.status_queue: list[int] = []  # statuses to return before normal answers
         self.repeat_marker = False
         self.empty = False
@@ -459,6 +467,9 @@ class FakeApple:
                     data = item.variants[key].data
                     if self.wrong_size:
                         data = data[:-1]
+                    if cut := self.cut_download_times.get(guid, 0):
+                        self.cut_download_times[guid] = cut - 1
+                        return FakeResponse(200, data, cut=True)
                     return FakeResponse(200, data)
         return FakeResponse(404)
 

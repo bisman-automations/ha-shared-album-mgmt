@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5] - 2026-12-04
+
+### Fixed
+
+- **A photo cut off partway no longer stops the sync.** When the connection to Apple dropped in the middle of a download, the whole sync stopped there: the other photos weren't fetched, nothing was recorded, and Status stayed on "syncing" until the next run. That photo is now tried again like any other connection problem, and if it still fails it's counted under Last error while the rest carry on.
+- **Deleting an album removes its repairs.** A repair about the album (no longer shared, an untrusted host, low disk space) stayed under Repairs after the album was deleted, until Home Assistant restarted.
+
 ## [0.1.4] - 2026-11-27
 
 ### Security
@@ -84,6 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carry no contributor, so that field stays empty for them. Sanitized
   recorded responses are part of the tests.
 
+[0.1.5]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.1...v0.1.2
