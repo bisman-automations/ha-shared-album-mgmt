@@ -4,9 +4,9 @@
 pytest-homeassistant-custom-component
 # Lint and type checks, pinned so they only change when Dependabot proposes an
 # update. Current releases as of 2026-11-19.
-ruff==0.17.6
-mypy==2.4.1
+ruff==0.17.8
+mypy==2.5.0
 # Test-only libraries (the integration's runtime requirements are in
 # manifest.json) go below. pillow-heif is the manifest requirement, installed
 # here so the HEIC conversion tests run.
-pillow-heif==1.8.1
+pillow-heif==1.9.0
