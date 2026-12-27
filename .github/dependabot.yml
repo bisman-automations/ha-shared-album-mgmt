@@ -29,6 +29,10 @@ updates:
       - dependency-name: "homeassistant"
       - dependency-name: "aiohttp"
       - dependency-name: "pycares"
+      # pillow-heif 1.9 needs Pillow 13, and Home Assistant 2026.10 pins
+      # Pillow 12.3.0. Drop this once Home Assistant moves to Pillow 13.
+      - dependency-name: "pillow-heif"
+        versions: [">=1.9"]
     groups:
       test-tools:
         patterns: ["*"]
