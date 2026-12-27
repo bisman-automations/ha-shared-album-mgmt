@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.6] - 2026-12-27
+
+### Changed
+
+- **Nothing changes in Home Assistant.** This release updates the tools that check the code (ruff 0.17.8 and mypy 2.5.0). pillow-heif stays at 1.8.1, because 1.9 needs a newer Pillow than Home Assistant allows.
+
 ## [0.1.5] - 2026-12-04
 
 ### Fixed
@@ -91,6 +97,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carry no contributor, so that field stays empty for them. Sanitized
   recorded responses are part of the tests.
 
+[0.1.6]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/bisman-automations/ha-shared-album-mgmt/compare/v0.1.2...v0.1.3
